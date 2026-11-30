@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Confirm work agreement · VoiceProof</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="single">
+    <header class="customer-header">
+      <div class="logo-badge" style="margin: 0 auto 10px; width: 48px; height: 48px; font-size: 24px;" aria-hidden="true">🎙️</div>
+      <div class="brand-tag">VoiceProof · Verified Agreement</div>
+    </header>
+
+    <div id="view" class="card" aria-live="polite">
+      <p class="empty">Loading agreement details…</p>
+    </div>
+  </main>
+
+  <script>
+  'use strict';
+  const L = {
+    en: { title: 'Work Agreement Confirmation', from: 'From', work: 'Work Description', amount: 'Agreed Amount', advance: 'Advance Paid', pending: 'Pending Balance', deadline: 'Target Deadline', confirm: 'Yes, this is correct', dispute: 'Something is wrong', note: 'What is different? (optional)', send: 'Send Objection', cancel: 'Back', thanks: 'Thank you! You confirmed this agreement.', disputed: 'Your objection was sent to the worker.', already: 'This agreement was already answered.', bad: 'This link is not valid or has expired.', retry: 'Something went wrong. Please try again.', status: { waiting: 'Waiting for your answer', confirmed: 'Confirmed', disputed: 'Disputed' } },
+    ta: { title: 'வேலை ஒப்பந்த உறுதிப்படுத்தல்', from: 'அனுப்பியவர்', work: 'வேலை விவரம்', amount: 'ஒப்புக்கொண்ட தொகை', advance: 'முன்பணம்', pending: 'நிலுவை தொகை', deadline: 'கடைசி நாள்', confirm: 'ஆம், இது சரி', dispute: 'ஏதோ தவறு உள்ளது', note: 'என்ன வித்தியாசம்? (விருப்பம்)', send: 'ஆட்சேபனை அனுப்பு', cancel: 'பின்செல்', thanks: 'நன்றி! இந்த ஒப்பந்தத்தை உறுதி செய்தீர்கள்.', disputed: 'உங்கள் ஆட்சேபனை அனுப்பப்பட்டது.', already: 'இந்த ஒப்பந்தத்திற்கு ஏற்கனவே பதில் அளிக்கப்பட்டது.', bad: 'இந்த இணைப்பு செல்லாது.', retry: 'ஏதோ தவறு நடந்தது. மீண்டும் முயலுங்கள்.', status: { waiting: 'உங்கள் பதிலுக்காக காத்திருக்கிறது', confirmed: 'உறுதி செய்யப்பட்டது', disputed: 'மறுக்கப்பட்டது' } },
+    hi: { title: 'काम के समझौते की पुष्टि', from: 'भेजने वाला', work: 'काम का विवरण', amount: 'तय रकम', advance: 'एडवांस', pending: 'बाकी रकम', deadline: 'आख़िरी तारीख़', confirm: 'हाँ, यह सही है', dispute: 'कुछ गलत है', note: 'क्या अलग है? (वैकल्पिक)', send: 'आपत्ति भेजें', cancel: 'वापस', thanks: 'धन्यवाद! आपने यह समझौता मान लिया।', disputed: 'आपकी आपत्ति भेज दी गई।', already: 'इस समझौते पर पहले ही जवाब दिया जा चुका है।', bad: 'यह लिंक सही नहीं है।', retry: 'कुछ गड़बड़ हुई। फिर कोशिश कीजिए।', status: { waiting: 'आपके जवाब का इंतज़ार', confirmed: 'पुष्टि हो गई', disputed: 'आपत्ति दर्ज' } },
+  };
+  const id = location.pathname.split('/').pop();
+  const view = document.getElementById('view');
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+  let rec = null, lang = 'en', msg = '', disputing = false;
+
+  function pickLang(r) {
+    lang = ['en', 'ta', 'hi'].includes(r.language) ? r.language : 'en';
+    document.documentElement.lang = lang;
+  }
+  function render() {
+    const t = L[lang];
+    const day = rec.deadline_date ? new Date(rec.deadline_date + 'T00:00:00').toLocaleDateString({ en: 'en-IN', ta: 'ta-IN', hi: 'hi-IN' }[lang], { weekday: 'long', day: 'numeric', month: 'long' }) : (rec.deadline_text || '—');
+    let html = `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px">` +
+      `<div><h1 style="font-size:19px;font-weight:800;color:var(--ink)">${esc(t.title)}</h1></div>` +
+      `<span class="badge ${esc(rec.status)}">${esc(t.status[rec.status] || rec.status)}</span></div>` +
+      `<div style="text-align:center;padding:12px 0 6px"><span style="font-size:13px;color:var(--muted);font-weight:600;display:block;margin-bottom:4px">${esc(t.pending)}</span><div class="big">${inr(rec.pending)}</div></div>` +
+      `<dl class="kv"><dt>${esc(t.from)}</dt><dd>${esc(rec.worker_name || '—')}</dd><dt>${esc(t.work)}</dt><dd>${esc(rec.work)}</dd>` +
+      `<dt>${esc(t.amount)}</dt><dd>${inr(rec.amount)}</dd><dt>${esc(t.advance)}</dt><dd>${inr(rec.advance)}</dd><dt>${esc(t.deadline)}</dt><dd>${esc(day)}</dd></dl>`;
+    if (rec.status === 'waiting') {
+      html += disputing
+        ? `<div class="actions"><textarea id="note" rows="3" maxlength="300" placeholder="${esc(t.note)}" aria-label="${esc(t.note)}"></textarea><button class="btn bad" id="sendDispute">${esc(t.send)}</button><button class="btn alt" id="back">${esc(t.cancel)}</button></div>`
+        : `<div class="actions"><button class="btn ok" id="yes">✔ ${esc(t.confirm)}</button><button class="btn alt" id="no">${esc(t.dispute)}</button></div>`;
+    } else {
+      const isConfirmed = rec.status === 'confirmed';
+      html += `<div style="text-align:center;padding:16px 12px;background:${isConfirmed ? 'var(--ok-bg)' : 'var(--bad-bg)'};border-radius:var(--radius-md);margin-top:14px">` +
+        `<p style="font-size:16px;font-weight:700;color:${isConfirmed ? 'var(--ok)' : 'var(--bad)'}">${esc(isConfirmed ? t.thanks : t.disputed)}</p>`;
+      if (rec.dispute_note) html += `<p class="hint" style="margin-top:6px">“${esc(rec.dispute_note)}”</p>`;
+      html += `</div>`;
+    }
+    if (msg) html += `<div class="warn" role="alert">${esc(msg)}</div>`;
+    view.innerHTML = html;
+    const on = (sel, fn) => { const el = document.querySelector(sel); if (el) el.addEventListener('click', fn); };
+    on('#yes', () => respond('confirm'));
+    on('#no', () => { disputing = true; msg = ''; render(); });
+    on('#back', () => { disputing = false; render(); });
+    on('#sendDispute', () => respond('dispute', (document.getElementById('note') || {}).value));
+  }
+  async function respond(action, note) {
+    msg = '';
+    try {
+      const res = await fetch(`/api/public/${id}/respond`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, note: note || null }) });
+      if (res.status === 409) { msg = L[lang].already; await load(); return; }
+      if (!res.ok) throw new Error('bad');
+      rec = await res.json();
+    } catch { msg = L[lang].retry; }
+    render();
+  }
+  async function load() {
+    try {
+      const res = await fetch(`/api/public/${id}`);
+      if (!res.ok) throw new Error('bad');
+      rec = await res.json(); pickLang(rec); render();
+    } catch { view.innerHTML = `<p class="empty" style="color:var(--bad)">${esc(L.en.bad)}</p>`; }
+  }
+  load();
+  </script>
+</body>
+</html>

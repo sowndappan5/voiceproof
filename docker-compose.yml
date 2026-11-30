@@ -1,0 +1,18 @@
+# One command: docker compose up --build   then open http://localhost:3000
+# No .env file and no API keys are needed. Keys are optional (see .env.example).
+services:
+  voiceproof:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      # Empty values mean "not set": the app starts in basic mode.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+    volumes:
+      - voiceproof-data:/data
+    restart: unless-stopped
+
+volumes:
+  voiceproof-data:

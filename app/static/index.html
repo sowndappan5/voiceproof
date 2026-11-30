@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>VoiceProof · Speak the deal. Keep the proof.</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="logo-badge" aria-hidden="true">🎙️</div>
+      <div>
+        <h1>VoiceProof</h1>
+        <p id="tagline"></p>
+      </div>
+    </div>
+    <div class="langs" id="langs" role="group" aria-label="Language"></div>
+  </header>
+
+  <nav class="nav-tabs" role="tablist" aria-label="Main Navigation">
+    <button type="button" class="tab-btn active" data-tab="tab-record" role="tab" aria-selected="true" id="tabBtnRecord">
+      <span class="tab-icon">🎙️</span>
+      <span id="tabLabelRecord">Record</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab-jobs" role="tab" aria-selected="false" id="tabBtnJobs">
+      <span class="tab-icon">📋</span>
+      <span id="tabLabelJobs">Jobs</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab-ask" role="tab" aria-selected="false" id="tabBtnAsk">
+      <span class="tab-icon">💬</span>
+      <span id="tabLabelAsk">Ask</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab-settings" role="tab" aria-selected="false" id="tabBtnSettings">
+      <span class="tab-icon">⚙️</span>
+      <span id="tabLabelSettings">Settings</span>
+    </button>
+  </nav>
+
+  <main>
+    <div id="notice" class="notice" role="status" hidden></div>
+
+    <!-- TAB 1: RECORD A DEAL -->
+    <div id="tab-record" class="tab-panel active" role="tabpanel" aria-labelledby="tabBtnRecord">
+      <section class="card capture" aria-labelledby="micLabel">
+        <div class="mic-wrapper">
+          <button id="mic" class="mic" data-state="idle" type="button" aria-label="Tap to speak">🎤</button>
+        </div>
+        <div id="micLabel" class="miclabel" aria-live="polite"></div>
+        <textarea id="typed" rows="2" maxlength="600"></textarea>
+        <div class="row">
+          <button id="understand" class="btn small" type="button"></button>
+          <div id="samples" class="chips"></div>
+        </div>
+      </section>
+
+      <section id="draft" aria-live="polite"></section>
+      <section id="saved"></section>
+    </div>
+
+    <!-- TAB 2: JOBS / KHATA -->
+    <div id="tab-jobs" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnJobs">
+      <div class="total-card">
+        <div>
+          <div class="total-card-label" id="totalPendingLabel">Total Pending Balance</div>
+          <div id="totalPending" class="total"></div>
+        </div>
+        <button type="button" class="btn small alt" id="newJobFromTab" data-act="switch-record">+ New Deal</button>
+      </div>
+
+      <section class="card">
+        <h2 id="jobsTitle" style="margin:0 0 12px 0"></h2>
+        <div id="records"></div>
+      </section>
+    </div>
+
+    <!-- TAB 3: ASK ASSISTANT -->
+    <div id="tab-ask" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnAsk">
+      <section class="card">
+        <h2 id="askTitle"></h2>
+        <div class="row" style="margin-top:0">
+          <button id="askMic" class="btn alt small" type="button" title="Speak question">🎤</button>
+          <input id="askText" type="text" maxlength="200" style="flex:1;min-width:140px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);min-height:42px" placeholder="How much does Ravi owe me?">
+          <button id="askGo" class="btn small" type="button">→</button>
+        </div>
+        <p class="hint" id="askHint" style="margin-top:10px"></p>
+        <div id="askAnswer" class="answer" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <!-- TAB 4: SETTINGS & PROFILE -->
+    <div id="tab-settings" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnSettings">
+      <section class="card">
+        <h2>Worker Profile & Preferences</h2>
+        <div class="settings-group">
+          <div>
+            <label for="workerName" class="settings-label" style="display:block;margin-bottom:6px">Your Name / Business Name</label>
+            <input id="workerName" type="text" maxlength="80" style="border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);width:100%" placeholder="e.g. Suresh Electricals">
+            <span class="settings-hint">This name will appear on the agreement link sent to your customers.</span>
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <div class="settings-label" id="speakLabel">Voice replies</div>
+              <div class="settings-hint">Read aloud agreement summaries and answers</div>
+            </div>
+            <label style="cursor:pointer">
+              <input id="speakToggle" type="checkbox" style="transform:scale(1.2)">
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Demo Sample Data</div>
+              <div class="settings-hint">Add 3 sample customer jobs to try all features</div>
+            </div>
+            <button id="demo" class="btn alt small" type="button">Load demo data</button>
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">AI Processing Mode</div>
+              <div class="settings-hint">LLM integration status</div>
+            </div>
+            <span id="modeBadge" class="mode-badge"></span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
